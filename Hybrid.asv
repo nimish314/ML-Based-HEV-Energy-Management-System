@@ -1,0 +1,43 @@
+%% PHASE 1: Data Loading & Feature Preparation
+clear; clc; close all;
+
+% 1. Load dataset CSV file
+filename = "D:\Soham files\SOHAM CLG\mlproj\_MConverter.eu_62105023 Test Data.csv";
+data = readtable(filename);
+
+% 2. Extract base signals & time sampling (10 Hz)
+t_s = data.Time_s_;
+dt  = 0.1;
+
+v_mps      = data.vehicle_speed_CAN2__kph / 3.6; % Convert km/h to m/s
+driveTq    = data.Drive_Torq_CAN4__Nm;
+SOC_pct    = data.HVBatt_SOC_BECM_per_;
+n_eng      = data.Eng_spd_ECU_rpm_;
+T_eng      = data.Eng_torque_actual_ECM_Nm_;
+m_fuel_gps = data.eng_fuel_rate_ECU__gps;
+Pbatt_kW   = data.HVBatt_Power_Hioki_P1_kW_;
+
+% 3. Calculate Engine Power & Power Demand
+Pice_kW = (n_eng .* T_eng .* (2*pi/60)) / 1000;
+Pdem_kW = (v_mps .* driveTq) / 1000;
+
+% 4. Calculate actual engine split ratio u = P_ice / (P_ice + P_batt)
+P_tot = Pice_kW + Pbatt_kW;
+u_actual = zeros(size(P_tot));
+valid_idx = P_tot > 0.1;
+u_actual(valid_idx) = Pice_kW(valid_idx) ./ P_tot(valid_idx);
+u_actual = min(max(u_actual, 0), 1);
+
+% 5. Create Engine ON/OFF categorical variable for classification
+Engine_ON = categorical(Pice_kW > 0.5, [false, true], {'OFF', 'ON'});
+
+% 6. Save clean table D into MATLAB Workspace
+D = table(t_s, v_mps, SOC_pct, Pdem_kW, u_actual, Pice_kW, Pbatt_kW, m_fuel_gps, Engine_ON, ...
+    'VariableNames', {'t_s', 'v_mps', 'SOC_pct', 'Pdem_kW', 'u', 'Pice_kW', 'Pbatt_kW', 'eng_fuel_rate_ECU__gps', 'Engine_ON'});
+
+disp('Phase 1 Complete: Table D is ready in your Workspace!');
+
+
+mdl_engine = trainedModel;
+
+
