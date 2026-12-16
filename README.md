@@ -120,6 +120,17 @@ leveling:
 The framework operates on experimental vehicle CAN-bus / chassis dynamometer telemetry stored in:
 File: _MConverter.eu_62105023 Test Data.csv (539 rows, sampled at 10 Hz / dt = 0.1 s)
 
+Benchmark Vehicle : 2021 Toyota RAV4 Prime (AWD-e Plug-In Hybrid, CS Mode)
+Data Repository   : Argonne National Laboratory (ANL) Downloadable Dynamometer
+                    Database (D3) — 4WD Chassis Dyno Test ID 62105023
+Powertrain Setup  : 2.5L D-4S Gasoline Engine (24.3 MPa DI / 0.51 MPa PFI) +
+                    Front Traction Motor/Generator + Rear Axle Electric Motor
+HV Battery Pack   : ~330 V Nominal Li-Ion (12.2% - 13.7% BECM SOC in CS Mode,
+                    450 V Boosted Bus, 103.9 kW Max Discharge / 49.5 kW Regen)
+Telemetry Log     : 539 time steps sampled at 10 Hz (0 to 89 kph drive trace,
+                    318 CAN-bus, Hioki power analyzer, and dyno channels)
+                    
+
 | Column Name        | Symbol         | Unit | Role in Pipeline                                         |
 | :----------------- | :------------- | :--- | :------------------------------------------------------- |
 | Time_s             | t              | s    | Time axis (-20.0 s pre-trigger to +33.8 s cruise)        |
